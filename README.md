@@ -2,6 +2,8 @@
 
 Dependency-free offline conformance checker and behavioral diff for multi-agent task logs. Use it in CI to catch workflow regressions after changing an orchestrator, adapting a new agent backend, or replaying an old trace. It does not run or contact the agents.
 
+**Status:** experimental, standalone v0.1.0 utility. The [architecture and tutorial](ARCHITECTURE.md) explain what the checker can and cannot establish. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+
 ## Quick start
 
 Requires Node.js 20 or later. No installation, accounts, credentials or network access required.
@@ -9,6 +11,7 @@ Requires Node.js 20 or later. No installation, accounts, credentials or network 
 ```sh
 node cli.mjs check --complete examples/complete.jsonl
 node cli.mjs diff examples/complete.jsonl examples/interleaved.jsonl
+node cli.mjs check --complete examples/review-retry.jsonl
 node --test
 ```
 
@@ -44,4 +47,3 @@ This is an original implementation of general workflow validation patterns. It i
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

@@ -1,0 +1,39 @@
+name: Conformance tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-trace-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+        # Node 20 is a legacy compatibility check, not a deployment recommendation.
+        node: ['20', '22', '24']
+    steps:
+      - name: Check out source without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Run unit and CLI checks
+        run: node --test
+      - name: Check complete workflow
+        run: node cli.mjs check --complete examples/review-retry.jsonl
+      - name: Check equivalent interleavings
+        run: node cli.mjs diff examples/complete.jsonl examples/interleaved.jsonl
